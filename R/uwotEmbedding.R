@@ -6,8 +6,10 @@
 .MODEL_FORMAT <- "cytocrunch-uwot-1"
 
 # Installed uwot version; a function so tests can mock the legacy code path.
-.uwotVersion <- function() {
-  package_version(getNamespaceVersion("uwot")[["version"]])
+# getNamespaceVersion() returns a named string in R <= 4.5 but an unnamed one in
+# current R-devel, so take the first element rather than indexing by name.
+.uwotVersion <- function(version = getNamespaceVersion("uwot")) {
+  package_version(as.character(version)[[1L]])
 }
 
 # Resolve and validate a thread count. The default of 2 follows CRAN policy.

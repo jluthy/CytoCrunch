@@ -12,10 +12,11 @@ Changes in response to the review of 0.3.0:
 
 ## Test environments
 
-* local macOS (Tahoe, aarch64), R 4.5.2: `R CMD check --as-cran`
-* Ubuntu Linux (rocker/r-ver, current R release), without Bioconductor packages
-  installed: `R CMD check --as-cran` (FlowSOM tests skip cleanly)
-* win-builder, R-devel (2026-11-12 r90881 ucrt), Windows Server 2022
+* local macOS (Tahoe, aarch64), R 4.5.2: `R CMD check --as-cran --run-donttest`,
+  with `_R_CHECK_EXAMPLE_TIMING_CPU_TO_ELAPSED_THRESHOLD_` and
+  `_R_CHECK_TEST_TIMING_CPU_TO_ELAPSED_THRESHOLD_` set to 2.5 to confirm that
+  examples and tests stay within 2 cores
+* win-builder, R-devel (2026-11-17 r90926 ucrt), Windows Server 2022
 
 ## R CMD check results
 

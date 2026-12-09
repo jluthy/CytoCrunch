@@ -21,6 +21,8 @@
 #' @param markers Optional character vector of marker/stain names to include.
 #'   Defaults to all markers.
 #' @param ncol Number of columns in the facet grid layout (default 4)
+#' @param show Draw the plot (default \code{TRUE}). It is stored in plotList
+#'   either way.
 #' @param ... Additional arguments (currently unused, reserved for future use)
 #' @examples
 #' \donttest{
@@ -45,7 +47,7 @@
 #' @export
 setGeneric("plotClusterMarkerComparison",
            function(object, clusteringRunID, clusterID,
-                    plotType = "boxplot", markers = NULL, ncol = 4, ...) {
+                    plotType = "boxplot", markers = NULL, ncol = 4, show = TRUE, ...) {
              standardGeneric("plotClusterMarkerComparison")
            })
 
@@ -53,7 +55,7 @@ setGeneric("plotClusterMarkerComparison",
 setMethod("plotClusterMarkerComparison",
           "CytoCrunch",
           function(object, clusteringRunID, clusterID,
-                   plotType = "boxplot", markers = NULL, ncol = 4, ...) {
+                   plotType = "boxplot", markers = NULL, ncol = 4, show = TRUE, ...) {
 
             .requireSuggested("ggplot2", "plotting")
 
@@ -170,7 +172,7 @@ setMethod("plotClusterMarkerComparison",
                 axis.text.x = ggplot2::element_text(angle = 30, hjust = 1, size = 8)
               )
 
-            print(p)
+            if (show) print(p)
 
             # -- Store in PlotClass and append to plotList --
             plotObj <- createPlotClass(

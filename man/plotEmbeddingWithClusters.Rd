@@ -9,9 +9,21 @@
 A ggplot2 object
 }
 \usage{
-plotEmbeddingWithClusters(object, embeddingRunID, clusteringRunID, ...)
+plotEmbeddingWithClusters(
+  object,
+  embeddingRunID,
+  clusteringRunID,
+  show = TRUE,
+  ...
+)
 
-\S4method{plotEmbeddingWithClusters}{CytoCrunch}(object, embeddingRunID, clusteringRunID)
+\S4method{plotEmbeddingWithClusters}{CytoCrunch}(
+  object,
+  embeddingRunID,
+  clusteringRunID,
+  show = TRUE,
+  ...
+)
 }
 \arguments{
 \item{object}{A CytoCrunch object}
@@ -20,10 +32,12 @@ plotEmbeddingWithClusters(object, embeddingRunID, clusteringRunID, ...)
 
 \item{clusteringRunID}{The runID of the clustering to overlay}
 
+\item{show}{Draw the plot (default \code{TRUE})}
+
 \item{...}{Currently unused}
 }
 \value{
-Returns a ggplot2 object
+A ggplot2 object, invisibly
 }
 \description{
 This function plots an embedding with clusters overlaid.

@@ -19,7 +19,7 @@ runUwot(object, runID, ...)
   markers = NULL,
   y = NULL,
   targetWeight = 0.5,
-  nThreads = NULL,
+  nThreads = 2L,
   ...
 )
 }
@@ -49,8 +49,8 @@ not used as a feature unless it is also listed in \code{markers}.}
 
 \item{targetWeight}{Weight of the labels in supervised UMAP (0 to 1)}
 
-\item{nThreads}{Number of threads. Defaults to
-\code{max(1, parallel::detectCores() - 1)}.}
+\item{nThreads}{Number of threads (default 2). Raise it to run faster on
+machines with more cores.}
 }
 \value{
 The CytoCrunch object with a new \code{DimRedClass} added.

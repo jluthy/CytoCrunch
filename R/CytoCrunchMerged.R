@@ -149,8 +149,9 @@ setMethod("mergeCytoCrunchObjects",
 #' @title Plot Merged Embeddings
 #' @description Plot the merged embeddings from a CytoCrunchMerged object
 #' @param mergedObject A CytoCrunchMerged object containing the merged embeddings
+#' @param show Draw the plots (default \code{TRUE})
 #' @param ... Currently unused
-#' @return A grid of plots showing the merged embeddings
+#' @return A \code{gtable} holding the grid of plots, invisibly
 #' @export
 #' @examples
 #' # Create a CytoCrunchMerged object
@@ -167,13 +168,13 @@ setMethod("mergeCytoCrunchObjects",
 #'     requireNamespace("gridExtra", quietly = TRUE)) {
 #'   plotMergedEmbeddings(mergedObject)
 #' }
-setGeneric("plotMergedEmbeddings", function(mergedObject, ...) {
+setGeneric("plotMergedEmbeddings", function(mergedObject, show = TRUE, ...) {
   standardGeneric("plotMergedEmbeddings")
 })
 #' @rdname plotMergedEmbeddings
 setMethod("plotMergedEmbeddings",
           signature(mergedObject = "CytoCrunchMerged"),
-          function(mergedObject) {
+          function(mergedObject, show = TRUE, ...) {
 
             .requireSuggested("ggplot2", "plotting")
             .requireSuggested("gridExtra", "arranging merged plots")
@@ -212,7 +213,8 @@ setMethod("plotMergedEmbeddings",
             }
 
             # Arrange the plots side by side
-            gridExtra::grid.arrange(grobs = plotList, ncol = numEmbeddings)
+            arrange <- if (show) gridExtra::grid.arrange else gridExtra::arrangeGrob
+            invisible(arrange(grobs = plotList, ncol = numEmbeddings))
           }
 )
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

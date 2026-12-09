@@ -256,6 +256,7 @@ setMethod("performClustering",
 #' @param fjMapSize Number of landmark points in the random map
 #' @param supLabel Name of the label column (\code{"supervised"}); 0 means unlabeled
 #' @param fjSuperWeight Weight of the labels (\code{"supervised"})
+#' @param nThreads Number of threads (default 2)
 #' @examples
 #' \donttest{
 #' if (requireNamespace("EmbedSOM", quietly = TRUE)) {
@@ -277,12 +278,13 @@ setGeneric("performEmbedding", function(object, runID, method = "umap", ...) {
 setMethod("performEmbedding",
           "CytoCrunch",
           function(object, runID, method ="umap", fjSeed, fjXdim, fjYdim, fjRLEN, fjK, fjAdjust, fjSmooth,
-                   fjUmap.Dist, fjMapSize, supLabel, fjSuperWeight) {
+                   fjUmap.Dist, fjMapSize, supLabel, fjSuperWeight, nThreads = 2L) {
             if (identical(method, "uwot")) {
               stop("Use runUwot() for method 'uwot'; it keeps the model for Apply on Map.",
                    call. = FALSE)
             }
             .requireSuggested("EmbedSOM", "EmbedSOM-based embeddings")
+            nThreads <- .checkThreads(nThreads)
 
             # Check if input data exists
             if (is.null(object@inputCSV$X) || nrow(object@inputCSV$X) == 0) {
@@ -299,13 +301,15 @@ setMethod("performEmbedding",
 
             # Perform different embeddings based on flags
             if (method == "embedsom") {
-              map <- EmbedSOM::SOM(object@inputCSV$X, xdim = fjXdim, ydim = fjYdim, parallel = TRUE, batch = TRUE, rlen = fjRLEN)
+              map <- EmbedSOM::SOM(object@inputCSV$X, xdim = fjXdim, ydim = fjYdim, parallel = nThreads > 1, threads = nThreads,
+                                   batch = TRUE, rlen = fjRLEN)
             }
             if (method == "tsne") {
-              map <- EmbedSOM::RandomMap(object@inputCSV$X, min(fjMapSize, nrow(object@inputCSV$X)), coordsFn = EmbedSOM::tSNECoords())
+              map <- EmbedSOM::RandomMap(object@inputCSV$X, min(fjMapSize, nrow(object@inputCSV$X)), coordsFn = EmbedSOM::tSNECoords(num_threads = nThreads))
             }
             if (method == "umap") {
-              map <- EmbedSOM::RandomMap(object@inputCSV$X, min(fjMapSize, nrow(object@inputCSV$X)), coordsFn = EmbedSOM::uwotCoords(min_dist = fjUmap.Dist))
+              map <- EmbedSOM::RandomMap(object@inputCSV$X, min(fjMapSize, nrow(object@inputCSV$X)), coordsFn = EmbedSOM::uwotCoords(min_dist = fjUmap.Dist,
+                                                                                                                             n_threads = nThreads))
             }
             if (method == "supervised") {
               tempMat <- as.data.frame(object@inputCSV$X)
@@ -316,10 +320,12 @@ setMethod("performEmbedding",
                                          coordsFn = EmbedSOM::uwotCoords(uwotFn = uwot::umap,
                                                                          min_dist = fjUmap.Dist,
                                                                          y = clusterMat,
-                                                                         target_weight = fjSuperWeight))
+                                                                         target_weight = fjSuperWeight,
+                                                                         n_threads = nThreads))
             }
 
-            dimReductionObj@result <- list(reducedData = EmbedSOM::EmbedSOM(data=object@inputCSV$X, map=map, parallel=T, k=fjK, adjust=fjAdjust, smooth=fjSmooth))
+            dimReductionObj@result <- list(reducedData = EmbedSOM::EmbedSOM(data=object@inputCSV$X, map=map, parallel = nThreads > 1,
+                                                                      threads = nThreads, k=fjK, adjust=fjAdjust, smooth=fjSmooth))
 
             # Add clusteringObj to CytoCrunch object's list of results
             object@dimReductionList[[length(object@dimReductionList) + 1]] <- dimReductionObj
@@ -332,10 +338,11 @@ setMethod("performEmbedding",
 #######################################################################
 #' @title Plot an embedding with clusters
 #' @description This function plots an embedding with clusters overlaid.
-#' @return Returns a ggplot2 object
+#' @return A ggplot2 object, invisibly
 #' @param object A CytoCrunch object
 #' @param embeddingRunID The runID of the embedding to plot
 #' @param clusteringRunID The runID of the clustering to overlay
+#' @param show Draw the plot (default \code{TRUE})
 #' @param ... Currently unused
 #' @examples
 #' \donttest{
@@ -354,13 +361,13 @@ setMethod("performEmbedding",
 #' @aliases plotEmbeddingWithClusters
 #' @format A ggplot2 object
 #' @rdname plotEmbeddingWithClusters
-setGeneric("plotEmbeddingWithClusters", function(object, embeddingRunID, clusteringRunID, ...) {
+setGeneric("plotEmbeddingWithClusters", function(object, embeddingRunID, clusteringRunID, show = TRUE, ...) {
   standardGeneric("plotEmbeddingWithClusters")
 })
 #' @rdname plotEmbeddingWithClusters
 setMethod("plotEmbeddingWithClusters",
           "CytoCrunch",
-          function(object, embeddingRunID, clusteringRunID) {
+          function(object, embeddingRunID, clusteringRunID, show = TRUE, ...) {
 
             # Find the embedding corresponding to embeddingRunID
             embeddingObj <- NULL
@@ -407,7 +414,8 @@ setMethod("plotEmbeddingWithClusters",
               ggplot2::labs(x = "Dim 1", y = "Dim 2") +
               ggplot2::scale_color_discrete(name = "Cluster")
 
-            print(p)
+            if (show) print(p)
+            invisible(p)
           }
 )
 
@@ -425,6 +433,8 @@ setMethod("plotEmbeddingWithClusters",
 #' @param markers Optional character vector of marker/stain names to include.
 #'   Defaults to all markers.
 #' @param scale Passed to pheatmap: "row" (default), "column", or "none"
+#' @param show Draw the heatmap (default \code{TRUE}). It is stored in plotList
+#'   either way.
 #' @param ... Additional arguments forwarded to pheatmap::pheatmap()
 #' @examples
 #' \donttest{
@@ -439,13 +449,13 @@ setMethod("plotEmbeddingWithClusters",
 #' }
 #' @docType methods
 #' @export
-setGeneric("plotClusterHeatmap", function(object, clusteringRunID, markers = NULL, scale = "row", ...) {
+setGeneric("plotClusterHeatmap", function(object, clusteringRunID, markers = NULL, scale = "row", show = TRUE, ...) {
   standardGeneric("plotClusterHeatmap")
 })
 #' @rdname plotClusterHeatmap
 setMethod("plotClusterHeatmap",
           "CytoCrunch",
-          function(object, clusteringRunID, markers = NULL, scale = "row", ...) {
+          function(object, clusteringRunID, markers = NULL, scale = "row", show = TRUE, ...) {
 
             .requireSuggested("pheatmap", "plotting a cluster heatmap")
 
@@ -490,7 +500,10 @@ setMethod("plotClusterHeatmap",
             rownames(clusterMedians) <- paste0("Cluster_", clusterIDs)
 
             # Create heatmap
-            p <- pheatmap::pheatmap(clusterMedians, scale = scale, ...)
+            heatmapArgs <- list(...)
+            if (!show) heatmapArgs$silent <- TRUE
+            p <- do.call(pheatmap::pheatmap,
+                         c(list(clusterMedians, scale = scale), heatmapArgs))
 
             # Store in PlotClass and append to plotList
             plotObj <- createPlotClass(runID = clusteringRunID, plotType = "heatmap", plotObject = p)
@@ -593,7 +606,7 @@ setMethod("getParNames",
           "CytoCrunch",
           function(object){
             if(is.null(object@parameterNames$fjParNames)) {
-              print("Parameter Names: None detected")
+              message("Parameter Names: None detected")
               return(NULL)
             } else {
               parNames <- object@parameterNames$fjParNames
@@ -619,7 +632,7 @@ setMethod("getStainNames",
           "CytoCrunch",
           function(object){
             if(is.null(object@parameterNames$fjStainNames)) {
-              print("Stain Names: None detected")
+              message("Stain Names: None detected")
               return(NULL)
             } else {
               stNames <- object@parameterNames$fjStainNames

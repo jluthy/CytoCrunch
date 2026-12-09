@@ -1,6 +1,14 @@
 ## Submission
 
-This is a new submission (version 0.3.0).
+This is a resubmission of a new package (version 0.3.1).
+
+Changes in response to the review of 0.3.0:
+
+* Console output: `print()` messages in `getParNames()` and `getStainNames()`
+  are now `message()`. All plot functions gained `show = TRUE`, so drawing
+  can be turned off.
+* Cores: every function with threading now defaults to 2 threads, including
+  `performEmbedding()`, which previously used all cores.
 
 ## Test environments
 

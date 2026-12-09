@@ -22,7 +22,8 @@ performEmbedding(object, runID, method = "umap", ...)
   fjUmap.Dist,
   fjMapSize,
   supLabel,
-  fjSuperWeight
+  fjSuperWeight,
+  nThreads = 2L
 )
 }
 \arguments{
@@ -53,6 +54,8 @@ performEmbedding(object, runID, method = "umap", ...)
 \item{supLabel}{Name of the label column (\code{"supervised"}); 0 means unlabeled}
 
 \item{fjSuperWeight}{Weight of the labels (\code{"supervised"})}
+
+\item{nThreads}{Number of threads (default 2)}
 }
 \value{
 Returns the CytoCrunch object with the new DimRedClass object added

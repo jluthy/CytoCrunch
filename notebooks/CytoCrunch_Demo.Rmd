@@ -838,7 +838,7 @@ getEmbeddingInfo(blood, "BLOOD_UMAP")
 
 ## Using Multiple Threads
 
-UMAP is the slowest step for large populations, so `runUwot()` and `applyEmbeddingModel()` can use several threads through the `nThreads` argument. If you do not set it, CytoCrunch uses `max(1, parallel::detectCores() - 1)` threads, leaving one core free.
+UMAP is the slowest step for large populations, so `runUwot()` and `applyEmbeddingModel()` can use several threads through the `nThreads` argument. By default CytoCrunch uses 2 threads; raise `nThreads` on a machine with more cores. `performEmbedding()` takes the same argument.
 
 With **uwot 0.2.0 or newer**, multithreaded runs are also reproducible: CytoCrunch passes `n_threads`, `n_sgd_threads`, `batch = TRUE` and your `seed` to uwot. Running the same data with the same seed and the same `nThreads` therefore gives identical coordinates:
 
@@ -857,7 +857,7 @@ cat("Identical to first run:",
 ```
 
 <div class="callout-note">
-<strong>Threads and reproducibility</strong> — Keep <code>nThreads</code> fixed (and record it) when you need exactly repeatable maps; the number used is stored with each run and returned by <code>getEmbeddingInfo()</code>. On older uwot versions (before 0.2.0) CytoCrunch cannot control threading: it sets the seed and runs without the threading arguments, and <code>threadsUsed</code> is reported as <code>NA</code>. On shared machines, choose a smaller <code>nThreads</code> than the default.
+<strong>Threads and reproducibility</strong> — Keep <code>nThreads</code> fixed (and record it) when you need exactly repeatable maps; the number used is stored with each run and returned by <code>getEmbeddingInfo()</code>. On older uwot versions (before 0.2.0) CytoCrunch cannot control threading: it sets the seed and runs without the threading arguments, and <code>threadsUsed</code> is reported as <code>NA</code>.
 </div>
 
 ## Save the Model

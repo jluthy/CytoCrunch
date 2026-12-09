@@ -138,3 +138,10 @@ test_that("apply on map: reproducible, order-independent, validates markers", {
 test_that("getEmbedding errors on an unknown runID", {
   expect_error(getEmbedding(blood3k(), "nope"), "No embedding object found")
 })
+
+test_that(".uwotVersion accepts named and unnamed version strings", {
+  # R-devel (Nov 2026) returns an unnamed string from getNamespaceVersion()
+  expect_equal(.uwotVersion(c(version = "0.2.5")), package_version("0.2.5"))
+  expect_equal(.uwotVersion("0.2.5"), package_version("0.2.5"))
+  expect_s3_class(.uwotVersion(), "package_version")
+})

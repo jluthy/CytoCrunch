@@ -8,7 +8,7 @@
 \usage{
 applyEmbeddingModel(object, saved, runID, ...)
 
-\S4method{applyEmbeddingModel}{CytoCrunch}(object, saved, runID, seed = NULL, nThreads = NULL, ...)
+\S4method{applyEmbeddingModel}{CytoCrunch}(object, saved, runID, seed = NULL, nThreads = 2L, ...)
 }
 \arguments{
 \item{object}{A CytoCrunch object holding the new data}
@@ -22,8 +22,8 @@ model file}
 
 \item{seed}{Random seed. Defaults to the seed of the saved model.}
 
-\item{nThreads}{Number of threads. Defaults to
-\code{max(1, parallel::detectCores() - 1)}.}
+\item{nThreads}{Number of threads (default 2). Raise it to run faster on
+machines with more cores.}
 }
 \value{
 The CytoCrunch object with a new \code{DimRedClass} added. Its

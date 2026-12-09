@@ -1,3 +1,17 @@
+# CytoCrunch 0.3.1
+
+Changes requested in CRAN review.
+
+* All functions now use 2 threads by default. `runUwot()` and
+  `applyEmbeddingModel()` previously used all cores but one; pass `nThreads` to
+  use more. Coordinates may differ from earlier runs made with the old default.
+* `performEmbedding()` gains `nThreads`. It previously always used all cores.
+* `plotEmbeddingWithClusters()`, `plotClusterMarkerComparison()`,
+  `plotClusterHeatmap()` and `plotMergedEmbeddings()` gain `show = TRUE`; use
+  `show = FALSE` to build the plot without drawing it.
+* `getParNames()` and `getStainNames()` report missing names with `message()`
+  instead of `print()`, so the text can be suppressed.
+
 # CytoCrunch 0.3.0
 
 ## New

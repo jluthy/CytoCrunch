@@ -10,6 +10,15 @@
   package_version(getNamespaceVersion("uwot")[["version"]])
 }
 
+# Resolve and validate a thread count. The default of 2 follows CRAN policy.
+.checkThreads <- function(nThreads) {
+  if (is.null(nThreads)) return(2L)
+  if (!is.numeric(nThreads) || length(nThreads) != 1L || is.na(nThreads) || nThreads < 1) {
+    stop("'nThreads' must be a single positive number.", call. = FALSE)
+  }
+  as.integer(nThreads)
+}
+
 # Build the threading/seed arguments shared by umap() and umap_transform().
 # uwot >= 0.2.0 supports reproducible multithreaded runs (batch SGD + seed).
 # Older versions get no extra arguments and a set.seed() call instead.
@@ -19,13 +28,7 @@
   }
   seed <- as.integer(seed)
   if (.uwotVersion() >= "0.2.0") {
-    if (is.null(nThreads)) {
-      nThreads <- max(1L, parallel::detectCores() - 1L, na.rm = TRUE)
-    }
-    if (!is.numeric(nThreads) || length(nThreads) != 1L || is.na(nThreads) || nThreads < 1) {
-      stop("'nThreads' must be a single positive number.", call. = FALSE)
-    }
-    nThreads <- as.integer(nThreads)
+    nThreads <- .checkThreads(nThreads)
     list(path = "threaded", threads = nThreads, seed = seed,
          args = list(n_threads = nThreads, n_sgd_threads = nThreads,
                      batch = TRUE, seed = seed))
@@ -92,8 +95,8 @@
 #'   labels for supervised UMAP. Zeros are treated as unlabeled. The column is
 #'   not used as a feature unless it is also listed in \code{markers}.
 #' @param targetWeight Weight of the labels in supervised UMAP (0 to 1)
-#' @param nThreads Number of threads. Defaults to
-#'   \code{max(1, parallel::detectCores() - 1)}.
+#' @param nThreads Number of threads (default 2). Raise it to run faster on
+#'   machines with more cores.
 #' @param ... Currently unused
 #' @return The CytoCrunch object with a new \code{DimRedClass} added.
 #' @examples
@@ -114,7 +117,7 @@ setMethod("runUwot",
           "CytoCrunch",
           function(object, runID, nComponents = 2L, nNeighbors = 15L, minDist = 0.01,
                    metric = "euclidean", seed = 42L, markers = NULL, y = NULL,
-                   targetWeight = 0.5, nThreads = NULL, ...) {
+                   targetWeight = 0.5, nThreads = 2L, ...) {
             .checkRunID(runID)
             X <- .getX(object)
             if (!is.character(metric) || length(metric) != 1L) {
@@ -268,8 +271,8 @@ loadEmbeddingModel <- function(path) {
 #'   model file
 #' @param runID A unique identifier for this run
 #' @param seed Random seed. Defaults to the seed of the saved model.
-#' @param nThreads Number of threads. Defaults to
-#'   \code{max(1, parallel::detectCores() - 1)}.
+#' @param nThreads Number of threads (default 2). Raise it to run faster on
+#'   machines with more cores.
 #' @param ... Currently unused
 #' @return The CytoCrunch object with a new \code{DimRedClass} added. Its
 #'   \code{modelRunID} is the runID of the model it came from.
@@ -290,7 +293,7 @@ setGeneric("applyEmbeddingModel", function(object, saved, runID, ...) {
 #' @rdname applyEmbeddingModel
 setMethod("applyEmbeddingModel",
           "CytoCrunch",
-          function(object, saved, runID, seed = NULL, nThreads = NULL, ...) {
+          function(object, saved, runID, seed = NULL, nThreads = 2L, ...) {
             .checkRunID(runID)
             if (is.character(saved)) saved <- loadEmbeddingModel(saved)
             if (!inherits(saved, "CytoCrunchEmbeddingModel")) {

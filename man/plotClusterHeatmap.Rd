@@ -6,9 +6,23 @@
 \alias{plotClusterHeatmap,CytoCrunch-method}
 \title{Plot a cluster heatmap}
 \usage{
-plotClusterHeatmap(object, clusteringRunID, markers = NULL, scale = "row", ...)
+plotClusterHeatmap(
+  object,
+  clusteringRunID,
+  markers = NULL,
+  scale = "row",
+  show = TRUE,
+  ...
+)
 
-\S4method{plotClusterHeatmap}{CytoCrunch}(object, clusteringRunID, markers = NULL, scale = "row", ...)
+\S4method{plotClusterHeatmap}{CytoCrunch}(
+  object,
+  clusteringRunID,
+  markers = NULL,
+  scale = "row",
+  show = TRUE,
+  ...
+)
 }
 \arguments{
 \item{object}{A CytoCrunch object}
@@ -19,6 +33,9 @@ plotClusterHeatmap(object, clusteringRunID, markers = NULL, scale = "row", ...)
 Defaults to all markers.}
 
 \item{scale}{Passed to pheatmap: "row" (default), "column", or "none"}
+
+\item{show}{Draw the heatmap (default \code{TRUE}). It is stored in plotList
+either way.}
 
 \item{...}{Additional arguments forwarded to pheatmap::pheatmap()}
 }

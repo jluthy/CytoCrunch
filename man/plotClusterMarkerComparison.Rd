@@ -13,6 +13,7 @@ plotClusterMarkerComparison(
   plotType = "boxplot",
   markers = NULL,
   ncol = 4,
+  show = TRUE,
   ...
 )
 
@@ -23,6 +24,7 @@ plotClusterMarkerComparison(
   plotType = "boxplot",
   markers = NULL,
   ncol = 4,
+  show = TRUE,
   ...
 )
 }
@@ -40,6 +42,9 @@ rest (e.g., 1, 5, 12)}
 Defaults to all markers.}
 
 \item{ncol}{Number of columns in the facet grid layout (default 4)}
+
+\item{show}{Draw the plot (default \code{TRUE}). It is stored in plotList
+either way.}
 
 \item{...}{Additional arguments (currently unused, reserved for future use)}
 }

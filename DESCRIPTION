@@ -1,7 +1,7 @@
 Package: CytoCrunch
 Type: Package
 Title: Flow Cytometry Analysis of 'FlowJo' Plugin Exports
-Version: 0.3.0
+Version: 0.3.1
 Authors@R: person("Joshua", "Luthy", email = "jluthy123@gmail.com",
     role = c("aut", "cre"))
 Description: Loads expression data exported by 'FlowJo' v10 and 'SeqGeq'
@@ -17,7 +17,6 @@ Encoding: UTF-8
 Imports:
     data.table,
     methods,
-    parallel,
     stats,
     uwot (>= 0.1.14)
 Suggests:

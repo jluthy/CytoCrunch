@@ -5,17 +5,19 @@
 \alias{plotMergedEmbeddings,CytoCrunchMerged-method}
 \title{Plot Merged Embeddings}
 \usage{
-plotMergedEmbeddings(mergedObject, ...)
+plotMergedEmbeddings(mergedObject, show = TRUE, ...)
 
-\S4method{plotMergedEmbeddings}{CytoCrunchMerged}(mergedObject)
+\S4method{plotMergedEmbeddings}{CytoCrunchMerged}(mergedObject, show = TRUE, ...)
 }
 \arguments{
 \item{mergedObject}{A CytoCrunchMerged object containing the merged embeddings}
 
+\item{show}{Draw the plots (default \code{TRUE})}
+
 \item{...}{Currently unused}
 }
 \value{
-A grid of plots showing the merged embeddings
+A \code{gtable} holding the grid of plots, invisibly
 }
 \description{
 Plot the merged embeddings from a CytoCrunchMerged object

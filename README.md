@@ -19,7 +19,7 @@ FlowJo/SeqGeq plugins that install CytoCrunch at run time should pin a tagged
 release rather than the moving development branch:
 
 ``` r
-remotes::install_github("jluthy/CytoCrunch@v0.3.0")
+remotes::install_github("jluthy/CytoCrunch@v0.3.1")
 ```
 
 Loading data and running UMAP only needs `data.table` and `uwot`. `FlowSOM`
